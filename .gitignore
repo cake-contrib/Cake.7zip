@@ -46,9 +46,8 @@ ehthumbs_vista.db
 # Thumbnails
 ._*
 
-# Cake.Graph related
-docs/input/tasks/*
-
-# Wyam related
-config.wyam.*
+# docfx related
+docs/_site/
+docs/api/*.yml
+docs/api/.manifest
 .idea/

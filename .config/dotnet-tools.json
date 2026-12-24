@@ -7,6 +7,12 @@
             "commands": [
                 "dotnet-cake"
             ]
+        },
+        "docfx": {
+            "version": "2.82.0",
+            "commands": [
+                "docfx"
+            ]
         }
     }
 }
