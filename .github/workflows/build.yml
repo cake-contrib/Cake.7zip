@@ -76,6 +76,10 @@ jobs:
         if: runner.os == 'macOS'
         run: |
             brew install libgit2
+            # add a link, so libgit2sharp finds it
+            # The version of Cake.Recipe we're using uses Cake.Git v2.0.0 which uses LibGit2Sharp v0.27.0-preview.102+10c944613f
+            sudo mkdir -p /usr/local/lib
+            sudo ln -sf "$(brew --prefix libgit2)/lib/libgit2.dylib" /usr/local/lib/libgit2-6777db8.dylib
       - name: Cache Tools
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
