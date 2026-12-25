@@ -22,9 +22,6 @@ jobs:
         os: [ windows-2025, ubuntu-24.04, macos-26 ]
 
     env:
-      AZURE_PASSWORD: ${{ secrets.AZURE_PASSWORD }}
-      AZURE_SOURCE: ${{ secrets.AZURE_SOURCE }}
-      AZURE_USER: ${{ secrets.AZURE_USER }}
       COVERALLS_REPO_TOKEN: ${{ secrets.COVERALLS_REPO_TOKEN }}
       GITHUB_PAT: ${{ secrets.GH_TOKEN }}
       GPR_PASSWORD: ${{ secrets.GPR_PASSWORD }}
