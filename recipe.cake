@@ -12,6 +12,7 @@ BuildParameters.SetParameters(
   shouldRunDotNetCorePack: true,
   shouldUseDeterministicBuilds: true,
   shouldRunCodecov: false,
+  shouldGenerateDocumentation: false, // docs are built using docfx, see .github/workflows/publishDocs.yml
   preferredBuildProviderType: BuildProviderType.GitHubActions,
   preferredBuildAgentOperatingSystem: PlatformFamily.Windows,
   shouldUseTargetFrameworkPath: false);

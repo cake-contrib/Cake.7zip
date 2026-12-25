@@ -1,44 +1,63 @@
-name: Publish Documentation
+name: Documentation
 
 on:
+  push:
+    branches:
+      - develop
+  pull_request:
   workflow_dispatch:
 
-env:
-  WYAM_ACCESS_TOKEN: ${{ secrets.API_TOKEN }}
-  # secrets.GITHUB_TOKEN has no permissions to push, sadly.
-  WYAM_DEPLOY_BRANCH: 'gh-pages'
-  WYAM_DEPLOY_REMOTE: "${{ github.event.repository.html_url }}"
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  cake:
-    runs-on: windows-2022
+  build:
+    runs-on: ubuntu-24.04
 
     steps:
-    - name: checkout
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # docfx uses the git history for the "edit this page" links
+          fetch-depth: 0
 
-    - name: Fetch all tags and branches
-      run: git fetch --prune --unshallow
-    - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-      with:
-        # wyam needs 2.1
-        # kudusync needs 3.1
-        # cake 2.3 needs 6.0
-        # .NET 10 to build
-        dotnet-version: |
-          2.1
-          3.1
-          6.0
-          10.0
-    - name: Cache Tools
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-      with:
-        path: tools
-        key: ${{ runner.os }}-doc-tools-${{ hashFiles('recipe.cake') }}
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
 
-    - name: Publishing documentaiton
-      uses: cake-build/cake-action@f76b70bb73991d6556ec0773b057e6c28772c41b # v4
-      with:
-        script-path: recipe.cake
-        target: Force-Publish-Documentation
-        cake-version: tool-manifest
+      - name: Restore tools
+        run: dotnet tool restore
+
+      - name: Restore project
+        run: dotnet restore src/Cake.7zip/Cake.7zip.csproj
+
+      - name: Build documentation
+        run: dotnet docfx docs/docfx.json
+
+      - name: Upload documentation
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: docs/_site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
+    needs: build
+    runs-on: ubuntu-24.04
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
